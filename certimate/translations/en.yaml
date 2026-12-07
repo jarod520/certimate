@@ -1,0 +1,6 @@
+name: Certimate
+description: Self-hosted open-source SSL certificate management tool (ACME issuance, deployment, renewal and monitoring, fully automated)
+configuration:
+  log_level:
+    name: Log level
+    description: Log level for the Certimate service

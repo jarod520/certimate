@@ -1,149 +1,47 @@
-<h1 align="center">🔒 Certimate</h1>
+# Certimate（Home Assistant 加载项版）
 
-<div align="center">
+本仓库是 [certimate-go/certimate](https://github.com/certimate-go/certimate) 的 fork，
+在上游完整源码的基础上增加了 Home Assistant 加载项（`certimate/` 目录），
+并用 GitHub Actions 自动跟随上游 release 构建多架构镜像。
 
-[![Stars](https://img.shields.io/github/stars/certimate-go/certimate?style=flat)](https://github.com/certimate-go/certimate)
-[![Forks](https://img.shields.io/github/forks/certimate-go/certimate?style=flat)](https://github.com/certimate-go/certimate)
-[![Docker Pulls](https://img.shields.io/docker/pulls/certimate/certimate?style=flat)](https://hub.docker.com/r/certimate/certimate)
-[![Release](https://img.shields.io/github/v/release/certimate-go/certimate?style=flat&sort=semver)](https://github.com/certimate-go/certimate/releases)
-[![License](https://img.shields.io/github/license/certimate-go/certimate?style=flat)](https://mit-license.org/)
+> 上游源码未作任何修改；加载项只在 `certimate/` 目录和 `.github/workflows/` 里。
 
-</div>
+## 在 Home Assistant 里安装
 
-<div align="center">
+1. 打开 **设置 → 加载项 → 加载项商店**。
+2. 点右上角 **⋮** 菜单 → **仓库**，添加：
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg?style=flat)](https://deepwiki.com/certimate-go/certimate)
-[![Ask Zread](https://img.shields.io/badge/Ask_Zread-_.svg?style=flat&color=00b0aa&labelColor=000000&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQuOTYxNTYgMS42MDAxSDIuMjQxNTZDMS44ODgxIDEuNjAwMSAxLjYwMTU2IDEuODg2NjQgMS42MDE1NiAyLjI0MDFWNC45NjAxQzEuNjAxNTYgNS4zMTM1NiAxLjg4ODEgNS42MDAxIDIuMjQxNTYgNS42MDAxSDQuOTYxNTZDNS4zMTUwMiA1LjYwMDEgNS42MDE1NiA1LjMxMzU2IDUuNjAxNTYgNC45NjAxVjIuMjQwMUM1LjYwMTU2IDEuODg2NjQgNS4zMTUwMiAxLjYwMDEgNC45NjE1NiAxLjYwMDFaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00Ljk2MTU2IDEwLjM5OTlIMi4yNDE1NkMxLjg4ODEgMTAuMzk5OSAxLjYwMTU2IDEwLjY4NjQgMS42MDE1NiAxMS4wMzk5VjEzLjc1OTlDMS42MDE1NiAxNC4xMTM0IDEuODg4MSAxNC4zOTk5IDIuMjQxNTYgMTQuMzk5OUg0Ljk2MTU2QzUuMzE1MDIgMTQuMzk5OSA1LjYwMTU2IDE0LjExMzQgNS42MDE1NiAxMy43NTk5VjExLjAzOTlDNS42MDE1NiAxMC42ODY0IDUuMzE1MDIgMTAuMzk5OSA0Ljk2MTU2IDEwLjM5OTlaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik0xMy43NTg0IDEuNjAwMUgxMS4wMzg0QzEwLjY4NSAxLjYwMDEgMTAuMzk4NCAxLjg4NjY0IDEwLjM5ODQgMi4yNDAxVjQuOTYwMUMxMC4zOTg0IDUuMzEzNTYgMTAuNjg1IDUuNjAwMSAxMS4wMzg0IDUuNjAwMUgxMy43NTg0QzE0LjExMTkgNS42MDAxIDE0LjM5ODQgNS4zMTM1NiAxNC4zOTg0IDQuOTYwMVYyLjI0MDFDMTQuMzk4NCAxLjg4NjY0IDE0LjExMTkgMS42MDAxIDEzLjc1ODQgMS42MDAxWiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJNNCAxMkwxMiA0TDQgMTJaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00IDEyTDEyIDQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K&logoColor=ffffff)](https://zread.ai/certimate-go/certimate)
+   ```
+   https://github.com/jarod520/certimate
+   ```
 
-</div>
+3. 关闭对话框，刷新后在商店里找到 **Certimate**，点 **安装**。
+4. 安装完成后点 **启动**，再点 **打开 Web 界面**（端口 8090）。
 
-<div align="center">
+## 跟随上游更新
 
-<a href="https://trendshift.io/repositories/23513?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-23513" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/23513/daily" alt="certimate-go%2Fcertimate | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/23513?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-23513" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/23513/weekly?language=Go" alt="certimate-go%2Fcertimate | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/23513?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-23513" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/23513/monthly?language=Go" alt="certimate-go%2Fcertimate | Trendshift" width="250" height="55"/></a>
+- 加载项版本号 = 上游 Certimate 版本号（当前 `0.4.39`）。
+- 每天自动检查上游 release；有新版本时自动更新版本号、打标签、重新构建镜像，
+  Home Assistant 会在加载项页面提示更新。
+- 镜像：`ghcr.io/jarod520/certimate:版本号`（`amd64` / `aarch64`）。
 
-</div>
+## 仓库结构
 
-<div align="center">
-
-English ｜ [简体中文](README_zh.md)
-
-</div>
-
----
-
-## 🚩 Introduction
-
-An open-source and free self-hosted SSL certificates ACME tool, automates the full-cycle of issuance, deployment, renewal, and monitoring visually.
-
-- **Self-hosted**: Private deployment. All data is stored locally, to ensure data privacy and security.
-- **Cross Platforms**: Compatible with various operating systems, including Windows/Linux/macOS.
-- **Zero Dependencies**: No need to install databases, runtimes, or any frameworks. Ready to use out of the box.
-- **Low Resource Usage**: Extremely lightweight, requiring only ~20 MB of memory.
-- **Easy to Use**: Automates certificate management with a visual workflow — all with just a few simple configurations.
-
-## 💡 Features
-
-- Flexible workflow orchestration, fully automation from certificate application to deployment.
-- Supports requesting single/multiple/wildcard domain certificates, IP address certificates, with options for RSA or ECC key.
-- Supports DNS-01 challenge and HTTP-01 challenge both.
-- Supports various certificate formats such as PEM, PFX, JKS.
-- Supports more than 70+ domain registrars (e.g., AWS, Cloudflare, GoDaddy, Alibaba Cloud, Tencent Cloud, etc. [Check out full providers](https://docs.certimate.me/en-US/docs/reference/providers#supported-dns-providers)).
-- Supports more than 160+ deployment destinations (e.g., Kubernetes, CDN, WAF, load balancers, etc. [Check out full providers](https://docs.certimate.me/en-US/docs/reference/providers#supported-hosting-providers)).
-- Supports multiple notification channels including email, Discord, Slack, Telegram, DingTalk, Feishu, WeCom, and more.
-- Supports multiple ACME CAs including Let's Encrypt, Actalis, Google Trust Services, SSL.com, ZeroSSL, and more.
-- More features waiting to be discovered.
-
-## 🚀 Quick Start
-
-**Run Certimate in 1 minute!**
-
-<details>
-<summary>👉 Binary Installation: </summary>
-
-Download the archived package of precompiled executable files directly from [GitHub Releases](https://github.com/certimate-go/certimate/releases), extract and then execute:
-
-```bash
-./certimate serve
+```
+├── certimate/                 # HA 加载项
+│   ├── config.yaml            # 加载项配置（版本、端口、架构）
+│   ├── Dockerfile             # 从上游 release 源码包构建，不含预编译二进制
+│   ├── run.sh                 # 启动脚本（数据目录 /data/pb_data）
+│   ├── translations/          # 界面翻译
+│   └── README.md              # 加载项说明
+├── repository.yaml            # HA 加载项仓库声明
+└── .github/workflows/
+    ├── build-addon.yml        # 构建多架构镜像并发布 Release
+    └── sync-upstream.yml      # 每天检查上游新版本并同步
 ```
 
-</details>
+## 说明
 
-<details>
-<summary>👉 Docker Installation: </summary>
-
-```bash
-docker run -d \
-  --name certimate \
-  --restart unless-stopped \
-  -p 8090:8090 \
-  -v /etc/localtime:/etc/localtime:ro \
-  -v /etc/timezone:/etc/timezone:ro \
-  -v $(pwd)/data:/app/pb_data \
-  certimate/certimate:latest
-```
-
-</details>
-
-Visit `http://127.0.0.1:8090` in your browser.
-
-Default administrator account:
-
-- Username: `admin@certimate.fun`
-- Password: `1234567890`
-
-Work with Certimate right now. Or read other content in the documentation to learn more.
-
-## 📄 Documentation
-
-For full documentation, please visit [docs.certimate.me](https://docs.certimate.me/).
-
-Related articles:
-
-> - [_Migrate to v0.4_](https://docs.certimate.me/en-US/docs/migrations/migrate-to-v0.4)
-> - [_使用 CNAME 完成 ACME DNS-01 质询_](https://docs.certimate.me/en-US/blog/cname)
-> - [_Why Certimate?_](https://docs.certimate.me/en-US/blog/why-certimate)
-
-## 🖥️ Screenshot
-
-[![Screenshot](https://i.imgur.com/4DAUKEE.gif)](https://www.youtube.com/watch?v=am_yzdfyNOE)
-
-## 🤝 Contributing
-
-Certimate is a free and open-source project, and your feedback and contributions are needed and always welcome. Contributions include but are not limited to: submitting code, reporting bugs, sharing ideas, or showcasing your use cases based on Certimate. We also encourage users to share Certimate on personal blogs or social media.
-
-For those who'd like to contribute code, see our [Contribution Guide](./CONTRIBUTING.md).
-
-[Issues](https://github.com/certimate-go/certimate/issues) and [Pull Requests](https://github.com/certimate-go/certimate/pulls) are opened at https://github.com/certimate-go/certimate.
-
-#### Contributors
-
-[![Contributors](https://contrib.rocks/image?repo=certimate-go/certimate)](https://github.com/certimate-go/certimate/graphs/contributors)
-
-## ⛔ Disclaimer
-
-This repository is available under the [MIT License](https://opensource.org/licenses/MIT), and distributed “as-is” without any warranty of any kind. The authors and contributors are not responsible for any damages or losses resulting from the use or inability to use this software, including but not limited to data loss, business interruption, or any other potential harm.
-
-**No Warranties**: This software comes without any express or implied warranties, including but not limited to implied warranties of merchantability, fitness for a particular purpose, and non-infringement.
-
-**User Responsibilities**: By using this software, you agree to take full responsibility for any outcomes resulting from its use.
-
-## 🌐 Join the Community
-
-- [Telegram](https://t.me/+ZXphsppxUg41YmVl)
-- Wechat Group (contact to the author [@usual2970](https://github.com/usual2970) to getting invitation)
-
-  <img src="https://i.imgur.com/8xwsLTA.png" width="200"/>
-
-## ⭐ Star History
-
-Star Certimate on GitHub and be instantly notified of new releases!
-
-<a href="https://www.star-history.com/?repos=certimate-go%2Fcertimate&type=date&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=certimate-go/certimate&type=date&theme=dark&legend=bottom-right&sealed_token=H4DPGE1XAt_F9BtU6OvSVvl5JuCYxptPOWaNf2PJ-jnenuG4X9BoFD21CJyriYWd-2kUWZabZ3yzUivF-6Q0gxFQythEiGTEvMQZuyz2lwn3ZEsMkdra35MkGHqr7dPjtgEJI6bD_-y_rZkm0r5POO6ChejyCg78P3sT_BmCt6HIbu_Jy8FqRB8IRl39" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=certimate-go/certimate&type=date&legend=bottom-right&sealed_token=H4DPGE1XAt_F9BtU6OvSVvl5JuCYxptPOWaNf2PJ-jnenuG4X9BoFD21CJyriYWd-2kUWZabZ3yzUivF-6Q0gxFQythEiGTEvMQZuyz2lwn3ZEsMkdra35MkGHqr7dPjtgEJI6bD_-y_rZkm0r5POO6ChejyCg78P3sT_BmCt6HIbu_Jy8FqRB8IRl39" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=certimate-go/certimate&type=date&legend=bottom-right&sealed_token=H4DPGE1XAt_F9BtU6OvSVvl5JuCYxptPOWaNf2PJ-jnenuG4X9BoFD21CJyriYWd-2kUWZabZ3yzUivF-6Q0gxFQythEiGTEvMQZuyz2lwn3ZEsMkdra35MkGHqr7dPjtgEJI6bD_-y_rZkm0r5POO6ChejyCg78P3sT_BmCt6HIbu_Jy8FqRB8IRl39" />
- </picture>
-</a>
+- 只构建 `amd64` / `aarch64`（上游 Web UI 的 lightningcss 不支持 armv7）。
+- 加载项数据保存在 HA 的 `/data/pb_data`，备份、重装都会保留。
+- 本加载项与独立部署的 Certimate 互不干扰，不会动现有的 Certimate 服务。
