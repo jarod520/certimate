@@ -112,6 +112,7 @@ jobs:
             latest
           skip-existing: ${{ needs.version.outputs.version }}
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
+          cosign: "false"
 
   release:
     name: 发布 GitHub Release
