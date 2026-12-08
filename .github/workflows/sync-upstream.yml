@@ -31,6 +31,11 @@ jobs:
         id: current
         run: |
           CURRENT=$(grep '^version:' certimate/config.yaml | sed -E 's/.*"([^"]+)".*/\1/')
+          # 加载项版本可能是四段式（上游版本 + 修订号），比较时只取前三段的上游版本，
+          # 否则每次检查都会误判为“有新版本”而把版本改回上游号。
+          if [[ "$CURRENT" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            CURRENT="${CURRENT%.*}"
+          fi
           echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
           echo "当前加载项版本：$CURRENT"
 
