@@ -1,0 +1,138 @@
+name: Build Certimate Add-on
+
+# 构建 Certimate HA 加载项镜像（amd64 / aarch64），推送到 ghcr.io。
+# 触发方式：
+#   - 推送到 main 且改了 certimate/ 或本工作流（sync-upstream.yml 同步新版本后也会触发）
+#   - 手动 workflow_dispatch（可指定 version，不填则读 certimate/config.yaml）
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "certimate/**"
+      - ".github/workflows/build-addon.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Certimate 版本（例如 0.4.39，不填则读 certimate/config.yaml）"
+        required: false
+        default: ""
+
+env:
+  ARCHITECTURES: '["amd64", "aarch64"]'
+  IMAGE_NAME: ghcr.io/jarod520/certimate
+  BUILDER_VERSION: "2026.09.0"
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: 确定版本
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.get.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 确定版本
+        id: get
+        run: |
+          if [[ -n "${{ inputs.version }}" ]]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION=$(grep '^version:' certimate/config.yaml | sed -E 's/.*"([^"]+)".*/\1/')
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "构建版本：$VERSION"
+
+  init:
+    name: 准备构建矩阵
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 生成构建矩阵
+        id: matrix
+        uses: home-assistant/builder/actions/prepare-multi-arch-matrix@${{ env.BUILDER_VERSION }}
+        with:
+          architectures: ${{ env.ARCHITECTURES }}
+          image-name: ${{ env.IMAGE_NAME }}
+
+  build:
+    name: 构建 ${{ matrix.arch }} 镜像
+    needs: [version, init]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.init.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建镜像
+        uses: home-assistant/builder/actions/build-image@${{ env.BUILDER_VERSION }}
+        with:
+          arch: ${{ matrix.arch }}
+          image: ${{ matrix.image }}
+          image-tags: |
+            ${{ needs.version.outputs.version }}
+            latest
+          version: ${{ needs.version.outputs.version }}
+          context: ./certimate
+          file: ./certimate/Dockerfile
+          build-args: |
+            BUILD_FROM=alpine:3.21
+            CERTIMATE_VERSION=${{ needs.version.outputs.version }}
+          push: "true"
+          skip-existing: ${{ needs.version.outputs.version }}
+
+  manifest:
+    name: 发布多架构清单
+    needs: [version, init, build]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      packages: write
+    steps:
+      - name: 发布多架构清单
+        uses: home-assistant/builder/actions/publish-multi-arch-manifest@${{ env.BUILDER_VERSION }}
+        with:
+          architectures: ${{ env.ARCHITECTURES }}
+          image-name: ${{ env.IMAGE_NAME }}
+          image-tags: |
+            ${{ needs.version.outputs.version }}
+            latest
+          skip-existing: ${{ needs.version.outputs.version }}
+
+  release:
+    name: 发布 GitHub Release
+    needs: [version, manifest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 创建 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ needs.version.outputs.version }}"
+          if gh release view "ha-v$VERSION" >/dev/null 2>&1; then
+            echo "Release ha-v$VERSION 已存在，跳过"
+            exit 0
+          fi
+          gh release create "ha-v$VERSION" \
+            --title "Certimate HA Add-on v$VERSION" \
+            --notes "Certimate 加载项 v$VERSION（跟随上游 Certimate v$VERSION）。
+
+          镜像：ghcr.io/jarod520/certimate:$VERSION（amd64 / aarch64）
+
+          在 Home Assistant 加载项商店添加仓库 https://github.com/jarod520/certimate 即可安装。"
