@@ -19,9 +19,12 @@ RUN apk add --no-cache wget ca-certificates \
     && rm certimate.tar.gz
 
 # ---------- 阶段 2：构建 Web UI ----------
+# 注意：必须复制完整源码，不能只复制 ui/ —— vite.config.ts 要读
+# ../internal/app/app.go 里的 AppVersion，只拷 ui/ 会报
+# "Could not read app version: ENOENT"（上游 Dockerfile 也是整仓复制）。
 FROM node:24-alpine AS webui-builder
 WORKDIR /src
-COPY --from=source /src/ui ./ui
+COPY --from=source /src /src
 RUN cd /src/ui \
     && npm ci \
     && npm run build
