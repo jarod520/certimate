@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.get.outputs.version }}
-        upstream_version: ${{ steps.get.outputs.upstream_version }}
+      upstream_version: ${{ steps.get.outputs.upstream_version }}
     steps:
       - uses: actions/checkout@v4
 
