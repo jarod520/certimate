@@ -92,6 +92,7 @@ jobs:
             CERTIMATE_VERSION=${{ needs.version.outputs.version }}
           push: "true"
           skip-existing: ${{ needs.version.outputs.version }}
+          container-registry-password: ${{ secrets.GITHUB_TOKEN }}
 
   manifest:
     name: 发布多架构清单
@@ -110,6 +111,7 @@ jobs:
             ${{ needs.version.outputs.version }}
             latest
           skip-existing: ${{ needs.version.outputs.version }}
+          container-registry-password: ${{ secrets.GITHUB_TOKEN }}
 
   release:
     name: 发布 GitHub Release
