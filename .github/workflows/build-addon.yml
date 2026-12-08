@@ -33,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.get.outputs.version }}
+        upstream_version: ${{ steps.get.outputs.upstream_version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -44,8 +45,16 @@ jobs:
           else
             VERSION=$(grep '^version:' certimate/config.yaml | sed -E 's/.*"([^"]+)".*/\1/')
           fi
+          # 加载项版本可能是 0.4.39.1 这种四段式（上游版本 + 加载项修订号），
+          # 上游源码版本是前三段；三段式则本身就是上游版本。
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            UPSTREAM_VERSION="${VERSION%.*}"
+          else
+              UPSTREAM_VERSION="$VERSION"
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "构建版本：$VERSION"
+          echo "upstream_version=$UPSTREAM_VERSION" >> "$GITHUB_OUTPUT"
+          echo "构建版本：$VERSION（上游 $UPSTREAM_VERSION）"
 
   init:
     name: 准备构建矩阵
@@ -89,7 +98,7 @@ jobs:
           file: ./certimate/Dockerfile
           build-args: |
             BUILD_FROM=alpine:3.21
-            CERTIMATE_VERSION=${{ needs.version.outputs.version }}
+            CERTIMATE_VERSION=${{ needs.version.outputs.upstream_version }}
           push: "true"
           skip-existing: ${{ needs.version.outputs.version }}
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
