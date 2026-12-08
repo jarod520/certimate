@@ -12,10 +12,12 @@ ports:
   8090/tcp: 8090
 ports_description:
   8090/tcp: Certimate Web 界面
-  ingress: true
-  ingress_port: 8090
-  panel_icon: mdi:certificate
-  
+# Ingress：把 Web 界面嵌进 HA 里面打开，不用再跳到 :8090。
+# Certimate 前端用相对路径（vite base "./"，PocketBase 用 base path、
+# hash 路由），在 ingress 子路径下能正常工作。
+ingress: true
+ingress_port: 8090
+panel_icon: mdi:certificate
 options:
   log_level: info
 schema:
