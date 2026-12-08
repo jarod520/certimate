@@ -10,13 +10,19 @@ ARG BUILD_FROM=alpine:3.21
 ARG CERTIMATE_VERSION=0.4.39
 
 # ---------- 阶段 1：下载上游源码 ----------
+# 注意：pkg/sdk3rd-forked 是 git 子模块（.deps-repo-go 仓库），GitHub
+# 生成的源码包里它是空目录；go.mod 的 replace 指向它下面的本地路径，
+# 所以必须另外把它克隆进来，否则 go build 会报 replacement directory
+# does not exist。该仓库是公开的，走 HTTPS 克隆。
 FROM alpine:3.21 AS source
 ARG CERTIMATE_VERSION
 WORKDIR /src
-RUN apk add --no-cache wget ca-certificates \
+RUN apk add --no-cache wget git ca-certificates \
     && wget -q "https://github.com/certimate-go/certimate/archive/refs/tags/v${CERTIMATE_VERSION}.tar.gz" -O certimate.tar.gz \
     && tar xzf certimate.tar.gz --strip-components=1 \
-    && rm certimate.tar.gz
+    && rm certimate.tar.gz \
+    && rm -rf pkg/sdk3rd-forked \
+    && git clone --depth 1 --branch main https://github.com/certimate-go/.deps-repo-go.git pkg/sdk3rd-forked
 
 # ---------- 阶段 2：构建 Web UI ----------
 # 注意：必须复制完整源码，不能只复制 ui/ —— vite.config.ts 要读
