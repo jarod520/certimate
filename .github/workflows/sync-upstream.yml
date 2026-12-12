@@ -1,61 +1,86 @@
 name: 跟随上游 Certimate 更新
 
-# 每天检查一次上游 certimate-go/certimate 的最新 release。
-# 有新版本时：更新 certimate/config.yaml 的 version、Dockerfile 的
-# CERTIMATE_VERSION 默认值并推送到 main，推送会自动触发 build-addon.yml 构建。
-
 on:
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/sync-upstream.yml]
 
-permissions:
-  contents: write
+concurrency:
+  group: certimate-sync-upstream
+  cancel-in-progress: false
 
 jobs:
   sync:
     name: 检查上游并同步版本
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      updated: ${{ steps.sync.outputs.updated }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: 获取上游最新版本
         id: upstream
-        run: |
-          LATEST=$(curl -s https://api.github.com/repos/certimate-go/certimate/releases/latest | jq -r .tag_name)
-          LATEST="${LATEST#v}"
-          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
-          echo "上游最新版本：$LATEST"
-
-      - name: 获取当前加载项版本
-        id: current
-        run: |
-          CURRENT=$(grep '^version:' certimate/config.yaml | sed -E 's/.*"([^"]+)".*/\1/')
-          # 加载项版本可能是四段式（上游版本 + 修订号），比较时只取前三段的上游版本，
-          # 否则每次检查都会误判为“有新版本”而把版本改回上游号。
-          if [[ "$CURRENT" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            CURRENT="${CURRENT%.*}"
-          fi
-          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
-          echo "当前加载项版本：$CURRENT"
-
-      - name: 更新版本并打标签
-        id: bump
-        if: steps.upstream.outputs.latest != steps.current.outputs.current
+        shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          NEW="${{ steps.upstream.outputs.latest }}"
-          OLD="${{ steps.current.outputs.current }}"
-          echo "上游有新版本 $NEW（当前 $OLD），开始同步"
+          RELEASE=$(curl --fail --silent --show-error --retry 3 --retry-connrefused \
+            --connect-timeout 10 --max-time 30 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/certimate-go/certimate/releases/latest)
+          if ! TAG=$(jq -er '.tag_name | strings' <<< "$RELEASE") ||
+            [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::上游 Release 响应缺少有效的 vX.Y.Z 标签"
+            exit 1
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: 更新并推送加载项版本
+        id: sync
+        shell: bash
+        env:
+          NEW: ${{ steps.upstream.outputs.version }}
+        run: |
+          CURRENT=$(sed -nE 's/^version:[[:space:]]*"([0-9.]+)"[[:space:]]*$/\1/p' certimate/config.yaml)
+          if [[ ! "$CURRENT" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(\.[0-9]+)?$ ]]; then
+            echo "::error::无法读取有效的加载项版本"
+            exit 1
+          fi
+          OLD="${BASH_REMATCH[1]}"
+          # 四段式加载项版本的最后一段是修订号，不参与上游版本比较。
+          if [[ "$NEW" == "$OLD" || "$(printf '%s\n' "$NEW" "$OLD" | sort -V | tail -n 1)" != "$NEW" ]]; then
+            echo "上游版本 $NEW 未高于当前版本 $CURRENT，跳过更新"
+            exit 0
+          fi
 
           sed -i -E "s/^version:.*/version: \"$NEW\"/" certimate/config.yaml
           sed -i -E "s/^ARG CERTIMATE_VERSION=.*/ARG CERTIMATE_VERSION=$NEW/" certimate/Dockerfile
-          sed -i -E "s/当前 \`[0-9.]+`。/当前 \`$NEW\`。/" certimate/README.md
+          sed -i -E "s/当前 \`[0-9.]+\`。/当前 \`$NEW\`。/" certimate/README.md
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add certimate/config.yaml certimate/Dockerfile certimate/README.md
           git commit -m "chore: 跟随上游 Certimate v$NEW"
-          git push
-          echo "已推送 v$NEW，build-addon.yml 会自动构建"
+          git push origin HEAD:refs/heads/main
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: 触发加载项镜像构建
+    needs: sync
+    if: needs.sync.outputs.updated == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: 启动构建工作流
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-addon.yml --repo "$GITHUB_REPOSITORY" --ref main
