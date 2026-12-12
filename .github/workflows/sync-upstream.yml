@@ -63,7 +63,7 @@ jobs:
 
           sed -i -E "s/^version:.*/version: \"$NEW\"/" certimate/config.yaml
           sed -i -E "s/^ARG CERTIMATE_VERSION=.*/ARG CERTIMATE_VERSION=$NEW/" certimate/Dockerfile
-          sed -i -E "s/当前 \`[0-9.]+\`。/当前 \`$NEW\`。/" certimate/README.md
+          sed -i -E "s/当前 \`[0-9.]+\`/当前 \`$NEW\`/" certimate/README.md
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
