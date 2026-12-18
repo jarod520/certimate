@@ -64,10 +64,11 @@ jobs:
           sed -i -E "s/^version:.*/version: \"$NEW\"/" certimate/config.yaml
           sed -i -E "s/^ARG CERTIMATE_VERSION=.*/ARG CERTIMATE_VERSION=$NEW/" certimate/Dockerfile
           sed -i -E "s/当前 \`[0-9.]+\`/当前 \`$NEW\`/" certimate/README.md
+          sed -i -E "s/当前 \`[0-9.]+\`/当前 \`$NEW\`/" README.md
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add certimate/config.yaml certimate/Dockerfile certimate/README.md
+          git add -f certimate/config.yaml certimate/Dockerfile certimate/README.md README.md
           git commit -m "chore: 跟随上游 Certimate v$NEW"
           git push origin HEAD:refs/heads/main
           echo "updated=true" >> "$GITHUB_OUTPUT"
