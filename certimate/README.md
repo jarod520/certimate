@@ -21,7 +21,7 @@ Certimate 的数据保存在加载项的 `/data/pb_data`（由 HA 持久化，�
 
 ## 更新
 
-本加载项的版本跟随上游 Certimate 的 release（当前 `0.4.39`）。
+本加载项的版本跟随上游 Certimate 的 release（当前 `0.4.40`）。
 上游发布新版本后，仓库里的自动同步工作流会自动更新版本号并重新构建镜像，
 Home Assistant 会在加载项页面提示更新，点一下即可升级。
 
