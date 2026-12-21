@@ -7,7 +7,7 @@
 # - 只构建 amd64 / aarch64（上游 Web UI 的 lightningcss 不支持 armv7）。
 
 ARG BUILD_FROM=alpine:3.21
-ARG CERTIMATE_VERSION=0.4.40
+ARG CERTIMATE_VERSION=0.4.41
 
 # ---------- 阶段 1：下载上游源码 ----------
 # 注意：pkg/sdk3rd-forked 是 git 子模块（.deps-repo-go 仓库），GitHub
