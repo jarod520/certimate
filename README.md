@@ -20,7 +20,7 @@
 
 ## 跟随上游更新
 
-- 加载项版本号 = 上游 Certimate 版本号（当前 `0.4.41`）。
+- 加载项版本号 = 上游 Certimate 版本号（当前 `0.4.42`）。
 - 每天自动检查上游 release；有新版本时自动更新版本号、打标签、重新构建镜像，
   Home Assistant 会在加载项页面提示更新。
 - 镜像：`ghcr.io/jarod520/certimate:版本号`（`amd64` / `aarch64`）。
